@@ -97,6 +97,6 @@ Ensure that you run these commands from the respective <software/> and <transfer
 
 At this point, the Kria KV260 board is fully prepared to run the Event-Based FAST Corner Detector application. The following steps have been completed:
 
-Continue with the [program execution](./docs/root/program_exec.md) to complete the deployment process.
+Continue with the [program execution](program_exec.md) to complete the deployment process.
 
 

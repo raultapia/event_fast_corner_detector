@@ -115,4 +115,4 @@ After completing the steps in this guide, the following hardware application art
 - `fast_corner_detector.dtbo` — the compiled device tree overlay enabling dynamic FPGA configuration at runtime
 - `shell.json` — a minimal shell definition required for application loading via the `xmutil` tool
 
-Continue with the [Petalinux setup](./docs/root/petalinux_setup.md).
+Continue with the [Petalinux setup](petalinux_setup.md).

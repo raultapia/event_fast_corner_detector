@@ -137,4 +137,4 @@ Generate the `.wic` image for SD card flashing:
 
 After completing this setup process, a `.wic` image that can be used to flash a complete OS to an SD card is generated.
 
-Continue with the [board environment setup](./docs/root/os_setup.md).
+Continue with the [board environment setup](os_setup.md).
