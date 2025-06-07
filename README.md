@@ -108,10 +108,10 @@ This project is divided into modular sections, each with its own dedicated docum
 
 For complete, step-by-step guidance, see the following:
 
-- [Hardware Application](./docs/root/vivado_setup.md) — How to build the hardware design in Vivado
-- [Petalinux Setup](./docs/root/petalinux_setup.md) — Petalinux project creation and configuration
-- [Board Setup](./docs/root/os_setup.md) — Board environment configuration 
-- [Program Execution](./docs/root/program_exec.md) — Running and visualizing the system in real-time
+- [Hardware Application](vivado_setup.md) — How to build the hardware design in Vivado
+- [Petalinux Setup](petalinux_setup.md) — Petalinux project creation and configuration
+- [Board Setup](os_setup.md) — Board environment configuration 
+- [Program Execution](program_exec.md) — Running and visualizing the system in real-time
 
 Each guide focuses on a specific part of the deployment pipeline, making it easier to debug, reuse, and adapt for other platforms or applications.
 
