@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>GPP-FPGA Event-Based Corner Detector</title>
+  <style>
+    body {
+      font-family: "Segoe UI", Roboto, Arial, sans-serif;
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 2rem;
+      color: #2c3e50;
+      background-color: #fefefe;
+    }
+    h1, h2 {
+      border-bottom: 2px solid #e0e0e0;
+      padding-bottom: 0.3rem;
+    }
+    h1 {
+      font-size: 2.2rem;
+      margin-bottom: 1rem;
+    }
+    h2 {
+      font-size: 1.5rem;
+      margin-top: 2.5rem;
+    }
+    p {
+      font-size: 1.1rem;
+      margin-bottom: 1rem;
+    }
+    a {
+      color: #1a73e8;
+      text-decoration: none;
+    }
+    a:hover {
+      text-decoration: underline;
+    }
+    ul {
+      margin: 1rem 0;
+      padding-left: 1.5rem;
+    }
+    li {
+      margin-bottom: 0.75rem;
+      font-size: 1rem;
+    }
+    .section {
+      margin-top: 3rem;
+    }
+    .footer {
+      margin-top: 4rem;
+      font-size: 0.9rem;
+      color: #888;
+      border-top: 1px solid #ddd;
+      padding-top: 1rem;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>GPP-FPGA Event-Based FAST Corner Detector</h1>
+
+  <p>
+    This project showcases a high-efficiency, real-time event-based corner detection system implemented on the 
+    <strong>Xilinx Kria KV260</strong> platform. By leveraging a heterogeneous architecture of 
+    <strong>General-Purpose Processor (GPP)</strong> and <strong>FPGA</strong>, the system processes neuromorphic 
+    camera data using an optimized hardware/software co-design of the <em>FAST (Features from Accelerated Segment Test)</em> algorithm.
+  </p>
+
+  <p>
+    The solution is ideal for robotics, embedded systems, and any application requiring fast, low-power, event-driven vision.
+    Processing is divided across the ARM processing system and custom VHDL hardware modules for low latency and high parallelism.
+  </p>
+
+  <div class="section">
+    <h2>Project Highlights</h2>
+    <ul>
+      <li>Adapted FAST algorithm for asynchronous DVS event data</li>
+      <li>Low-latency FPGA hardware pipeline for real-time corner detection</li>
+      <li>AXI-DMA-based communication via custom kernel module</li>
+      <li>Modular software: kernel-space, user-space, visualization layers</li>
+    </ul>
+  </div>
+
+  <div class="section">
+    <h2>Explore the Documentation</h2>
+    <p>Each subsystem has been independently documented. Click below to access the detailed documentation for each component:</p>
+    <ul>
+      <li><a href="root/html/index.html"><strong>General Setup & Guides</strong></a> — Project overview and step-by-step setup instructions</li>
+      <li><a href="fpga_modules/html/index.html"><strong>FPGA Modules (VHDL)</strong></a> — Hardware description of the corner detection pipeline</li>
+      <li><a href="zynq_software_kernel_module/html/index.html"><strong>Kernel DMA Driver (C)</strong></a> — Custom Linux module for high-speed data transfer</li>
+      <li><a href="zynq_software_user_level/html/index.html"><strong>User-Level Software (C++)</strong></a> — Camera emulation, buffer handling, DMA interface</li>
+      <li><a href="display_software/html/index.html"><strong>Display Application (C++)</strong></a> — Visualization of corners and event streams in real-time</li>
+    </ul>
+  </div>
+
+  <div class="footer">
+    &copy; Rodrigo Gordillo Durán – June 2025
+  </div>
+
+</body>
+</html>
