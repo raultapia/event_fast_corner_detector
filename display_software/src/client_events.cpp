@@ -20,7 +20,7 @@
  * @param arg Pointer to a thread_arg_client_corners struct containing: 
  *  - Target display image
  *  - Mutex for image update
- *  - Server IP and mode ("camera" or "emulator")
+ *  - Server IP 
  *  - Event count per image
  * @return nullptr on thread completion or failure.
  */
@@ -31,12 +31,13 @@ void* thrd_client_events(void* arg)
     int socket_events_fd = 0, n = 0;
     uint64_t events_buffer[256]; 
     struct sockaddr_in client_events_addr;
-	int x, y, pol;
 
     cv::Mat result_events = cv::Mat(180, 240, CV_8UC3, cv::Scalar(139, 139, 139));
 
 	int cont = 0;
 	int scale = 2;
+
+    int x, y, pol;
 
     if((socket_events_fd = socket(AF_INET, SOCK_STREAM, 0)) < 0)
     {
@@ -65,11 +66,11 @@ void* thrd_client_events(void* arg)
         for(int i = 0; i < n / sizeof(uint64_t); i++)
         {	
 			cont++; 
-
-			x = (events_buffer[i] >> 49);
-			y = (events_buffer[i] >> 34) & 0x7FFF; 
-            pol = (events_buffer[i] >> 32) & 0b11; 
             
+            x = (events_buffer[i] >> 49);
+            y = (events_buffer[i] >> 34) & 0x7FFF; 
+            pol = (events_buffer[i] >> 32) & 0b11; 
+
             if (x >= 0 && x < 240 && y >= 0 && y < 180)
             {
                 pthread_mutex_lock(args->result_mutex);
@@ -97,5 +98,6 @@ void* thrd_client_events(void* arg)
     }
 
     close(socket_events_fd);
+
     return nullptr;
 }

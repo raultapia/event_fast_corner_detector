@@ -41,7 +41,7 @@ void* thrd_camera_emulator(void* arg) {
     std::ifstream data_events("../data_files/data_events.txt");
 
     if (!data_events.is_open()) {
-        std::cerr << "No se pudo abrir el archivo." << std::endl;
+        std::cerr << "File could not be opened." << std::endl;
         return nullptr;
     }
 

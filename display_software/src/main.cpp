@@ -7,10 +7,6 @@
  * over TCP. It creates threads to handle each data stream and renders synchronized
  * visualizations using OpenCV.
  *
- * Modes:
- * - "camera": Connects to live sensor-driven data
- * - "emulator": Replays pre-recorded data
- *
  * Signal-based synchronization is used to update display buffers in real time.
  * The application supports automatic image saving in emulator mode.
  * 
@@ -30,19 +26,15 @@ void handler(int signo, siginfo_t *info, void *context){} // Synchronous
  * launches threads for handling each stream, and displays the
  * results using OpenCV in real time.
  *
- * The program supports two modes:
- * - "camera" for real-time sensor data
- * - "emulator" for offline playback
- *
  * @param argc Number of command-line arguments.
- * @param argv Expected format: <server_ip> <events_per_image> <camera|emulator>
+ * @param argv Expected format: <server_ip> <events_per_image> <experiment_id>
  * @return Exit status: 0 on success, non-zero on failure.
  *
  * @note Uses signals (SIG_CORNERS_IMAGE, SIG_EVENTS_IMAGE) for synchronized updates.
  */
 int main(int argc, char* argv[]) {
 
-    char mode[10];
+    std::string experiment_id;
 
     thread_arg_client_corners arg_client_corners;
     thread_arg_client_events arg_client_events;
@@ -54,8 +46,8 @@ int main(int argc, char* argv[]) {
     /* ImageBuffer Image Buffers */
 
     /* 240x180 window */
-    cv::Mat corners_image_emulator(180, 240, CV_8UC3, cv::Scalar(139, 139, 139));
-    cv::Mat events_image_emulator(180, 240, CV_8UC3, cv::Scalar(139, 139, 139));
+    cv::Mat corners_image(180, 240, CV_8UC3, cv::Scalar(139, 139, 139));
+    cv::Mat events_image(180, 240, CV_8UC3, cv::Scalar(139, 139, 139));
 
     /* */
     cv::Mat events_display;
@@ -84,11 +76,11 @@ int main(int argc, char* argv[]) {
     /* ArgumentParsing Parse CLI Arguments */
 
     if ( argc != 4 || (!strcmp(argv[3],"camera") && !strcmp(argv[3],"emulator")) ){
-        std::cout << "Usage :" << argv[0] << " <server_ip_address> <events by image> <camera / emulator> " << std::endl;
+        std::cout << "Usage :" << argv[0] << " <server_ip_address> <events by image> <experiment_id> " << std::endl;
         return 0;
     }
 
-    strcpy(mode, argv[3]);
+    experiment_id = argv[3];
 
     /* MutexInit Initialize Mutexes */
 
@@ -114,7 +106,6 @@ int main(int argc, char* argv[]) {
     arg_client_corners.result_mutex = &imshow_corners_mutex;
     arg_client_corners.num_events = num_events;
     
-    strncpy(arg_client_corners.mode, mode, sizeof(arg_client_corners.mode) - 1);
     if (pthread_create(&thrd_client_corners_id, NULL, thrd_client_corners, (void*)&arg_client_corners) != 0) {
         std::cerr << "Error: Unable to create thread" << std::endl;
         return 1;
@@ -127,11 +118,20 @@ int main(int argc, char* argv[]) {
     arg_client_events.result_mutex = &imshow_events_mutex;
     arg_client_events.num_events = num_events;
 
-    strncpy(arg_client_events.mode, mode, sizeof(arg_client_events.mode) - 1);
     if (pthread_create(&thrd_client_events_id, NULL, thrd_client_events, (void*)&arg_client_events) != 0) {
         std::cerr << "Error: Unable to create thread" << std::endl;
         return 1;
     }
+
+    std::string folder_events = "../res_images/" + experiment_id + "/images_events/";
+    std::string folder_corners = "../res_images/" + experiment_id + "/images_corners/";
+
+    std::filesystem::create_directories(folder_events);  
+    std::filesystem::create_directories(folder_corners);
+    std::filesystem::permissions(folder_events, std::filesystem::perms::owner_all | std::filesystem::perms::group_all,
+        std::filesystem::perm_options::add);
+    std::filesystem::permissions(folder_corners, std::filesystem::perms::owner_all | std::filesystem::perms::group_all,
+        std::filesystem::perm_options::add);
 
     /* DisplayLoop Display and Save Loop */
 
@@ -139,7 +139,6 @@ int main(int argc, char* argv[]) {
 
         sig = sigwaitinfo(&sen, &info);
 
-        // if( sig == SIG_EVENTS_IMAGE) {
         if( sig == SIG_CORNERS_IMAGE) {
 
             pthread_mutex_lock(&imshow_events_mutex);
@@ -152,18 +151,15 @@ int main(int argc, char* argv[]) {
             pthread_mutex_unlock(&imshow_corners_mutex);
 
             static int frame_counter = 0;
-            std::string folder_events = "../images_events/";
-            std::string folder_corners = "../images_corners/";
-            std::string base_name = (!strcmp(mode, "camera")) ? "camera" : "emulator";
 
             // Save corners and event image
-            if(!strcmp(mode, "camera")) {
-                cv::imwrite(folder_corners + base_name + "/" + "corners_" + std::to_string(frame_counter) + ".png", corners_image);
-                cv::imwrite(folder_events + base_name + "/" + "events_" + std::to_string(frame_counter) + ".png", events_image);
-            } else {
-                cv::imwrite(folder_corners + base_name + "/" + "corners_" +  std::to_string(frame_counter) + ".png", corners_image);
-                cv::imwrite(folder_events + base_name + "/" + "events_" +  std::to_string(frame_counter) + ".png", events_image);
-            }
+            std::ostringstream ss;
+            ss << std::setw(4) << std::setfill('0') << frame_counter;
+            std::string frame_str = ss.str();
+
+            cv::imwrite(folder_corners + "/corners_" + frame_str + ".png", corners_image);
+            cv::imwrite(folder_events + "/events_" + frame_str + ".png", events_image);
+
 
             frame_counter++;
             

@@ -36,14 +36,12 @@
  * - `result`: Pointer to the output image to draw detected corners on.
  * - `result_mutex`: Mutex to synchronize access to the image.
  * - `server_IP_address`: IP address of the corner data server.
- * - `mode`: Operation mode ("camera" or "emulator").
  * - `num_events`: Number of corner events to accumulate before updating the image.
  */
 typedef struct {
     cv::Mat* result;
     pthread_mutex_t* result_mutex;
     char server_IP_address[INET_ADDRSTRLEN];
-    char mode[10];
     int num_events;
 } thread_arg_client_corners;
 

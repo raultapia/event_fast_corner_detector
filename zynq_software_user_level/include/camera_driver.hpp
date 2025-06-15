@@ -18,9 +18,8 @@
 
 #include "main.hpp"
 #include "my-axi-dma-driver.hpp"
-
+ 
 #include <vector>
-
 
 /**
  * @struct thread_arg_camera_driver

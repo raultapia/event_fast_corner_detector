@@ -12,6 +12,7 @@
 #include <pthread.h>
 #include <csignal>
 #include <opencv2/opencv.hpp> 
+#include <filesystem>
 
 #define SIG_EVENTS_IMAGE (SIGRTMIN + 1)
 #define SIG_CORNERS_IMAGE (SIGRTMIN + 2)

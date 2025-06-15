@@ -23,7 +23,7 @@
  * @param arg Pointer to a thread_arg_client_corners struct containing: 
  *  - Target display image
  *  - Mutex for image update
- *  - Server IP and mode ("camera" or "emulator")
+ *  - Server IP 
  *  - Event count per image
  * @return nullptr when the thread exits.
  */
@@ -39,10 +39,10 @@ void* thrd_client_corners(void* arg)
 
     cv::Vec3b* pixel = nullptr;
 
-	int x,y,pol; 
-
 	int cont = 0;
     int scale = 2;
+
+    int x, y, pol;
 
     if((socket_corners_fd = socket(AF_INET, SOCK_STREAM, 0)) < 0)
     {
@@ -70,13 +70,11 @@ void* thrd_client_corners(void* arg)
         for(int i = 0; i < n / sizeof(uint64_t); i++)
         {	
             cont++;
-
-            x = (corners_buffer[i] >> 49);
-			y = (corners_buffer[i] >> 34) & 0x7FFF; 
-            pol = (corners_buffer[i] >> 32) & 0b11;
-
-			printf("i : %d, x = %d, y = %d\n", i, x, y);
             
+            x = (corners_buffer[i] >> 49);
+            y = (corners_buffer[i] >> 34) & 0x7FFF; 
+            pol = (corners_buffer[i] >> 32) & 0b11; 
+
             pixel = &result_corners.at<cv::Vec3b>(y, x);
 
             if (pol == 0b01) {
@@ -108,5 +106,6 @@ void* thrd_client_corners(void* arg)
     }
 
     close(socket_corners_fd);
+
     return nullptr;
 }

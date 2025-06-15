@@ -82,7 +82,7 @@ int main(int argc, char **argv) {
 
     char c = 0;
 
-    std::ofstream corner_data;
+    std::string experiment_id;
 
     int line_count;
     char buffer[65];
@@ -109,18 +109,17 @@ int main(int argc, char **argv) {
     sigaction(EVENTS_PACK_RECEIVED, &acc, nullptr);
     sigaction(SIGINT, &acc, nullptr);
 
-    /* -------------- FILE WITH FOUND CORNERS ---------------- */ 
-    corner_data.open("../data_files/corner_data.txt"); // write incoming corner data
-
     /*
      * ArgParsing Command-Line Argument Parsing
      * Parses mode selection: "camera" or "emulator"
      */
 
-    if ( argc != 2 || (!strcmp(argv[1],"camera") && !strcmp(argv[1],"emulator")) ){
-        std::cout << "Usage : sudo " << argv[0] << " < camera / emulator > " << std::endl;
+    if ( argc != 3 || (!strcmp(argv[1],"camera") && !strcmp(argv[1],"emulator")) ){
+        std::cout << "Usage : sudo " << argv[0] << " <camera/emulator> <experiment_id> " << std::endl;
         return 0;
     }
+
+    experiment_id = argv[2];
     
     strcpy(mode, argv[1]); 
         
@@ -222,7 +221,7 @@ int main(int argc, char **argv) {
     if (!strcmp(argv[1],"camera")){
 
         args_camera_driver.dma_src_buffer = dma_mm2s_buffer_address[0];
-
+        
         if (pthread_create(&thrd_camera_driver_id, nullptr, thrd_camera_driver, (void *)&args_camera_driver) != 0) {
             perror("pthread_create tx");
             exit(EXIT_FAILURE);
@@ -235,7 +234,6 @@ int main(int argc, char **argv) {
     else { // argv[1] == emulator
 
         args_camera_emulator.dma_src_buffer = dma_mm2s_buffer_address[0];
-
         if (pthread_create(&thrd_camera_emulator_id, nullptr, thrd_camera_emulator, (void *)&args_camera_emulator) != 0) {
             perror("pthread_create tx");
             exit(EXIT_FAILURE);
@@ -243,6 +241,7 @@ int main(int argc, char **argv) {
     }
     
     args_server_events.dma_src_address = dma_mm2s_buffer_address[0];
+    args_server_events.experiment_id = experiment_id;
     /*
      * Starts the server-side thread that handles events stream.
      */
@@ -252,6 +251,7 @@ int main(int argc, char **argv) {
     }
     
     args_server_corners.dma_dest_address = dma_s2mm_buffer_address[0];
+    args_server_corners.experiment_id = experiment_id;
     /*
      * Starts the server-side thread that handles corners (received via DMA).
      */
@@ -290,8 +290,6 @@ int main(int argc, char **argv) {
             std::cerr << "unexpected signal was received in main thread\n";
         }
     }
-    
-    corner_data.close();
 
     /*
      * ThreadJoin Thread Join and Shutdown

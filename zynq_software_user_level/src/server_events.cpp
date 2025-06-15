@@ -44,6 +44,7 @@ void* thrd_server_events(void* arg) {
     cleanup_thread_server_events sockets_fd;
 
     uint64_t buffer_events[256]; 
+    int x, y, pol, ts;
 
     int socket_events_fd = 0, new_socket_events_fd = 0;
     struct sockaddr_in serv_events_addr;
@@ -52,6 +53,14 @@ void* thrd_server_events(void* arg) {
     siginfo_t info;
     sigemptyset(&sen);
     sigaddset(&sen, EVENTS_PACK_RECEIVED);
+
+    // Create directory
+    std::string folder_events = "../logs/" + args->experiment_id + "/"; 
+    std::filesystem::create_directories(folder_events);
+    std::filesystem::permissions(folder_events, std::filesystem::perms::owner_all | std::filesystem::perms::group_all,
+        std::filesystem::perm_options::add);
+    std::ofstream output_file;
+    output_file.open(folder_events + "events_log.txt"); 
 
     // Create socket
     socket_events_fd = socket(AF_INET, SOCK_STREAM, 0);
@@ -103,6 +112,15 @@ void* thrd_server_events(void* arg) {
         if (sig == EVENTS_PACK_RECEIVED) {
 
             memcpy(buffer_events, (const void*)args->dma_src_address, sizeof(buffer_events));
+            
+            for(int i = 0 ; i < 256 ; i++){
+                x = (buffer_events[i] >> 49);
+                y = (buffer_events[i] >> 34) & 0x7FFF; 
+                pol = (buffer_events[i] >> 32) & 0b11; 
+                ts = (buffer_events[i]) & 0xFFFFFFFF;
+                output_file << ", x: " << x << ", y: " << y << ", ts: " << ts << "\n";
+            }
+
 
             ssize_t sentBytes = write(new_socket_events_fd, buffer_events, sizeof(buffer_events));
             if (sentBytes < 0) {
@@ -119,6 +137,7 @@ void* thrd_server_events(void* arg) {
         }
     }
 
+    output_file.close();
     pthread_cleanup_pop(1);
 
     return nullptr;

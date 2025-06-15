@@ -43,7 +43,8 @@ void* thrd_server_corners(void* arg) {
 
     cleanup_thread_server_corners sockets_fd;
 
-    uint64_t buffer_corners[256]; 
+    uint64_t buffer_corners[256];
+    int x, y, pol, ts;
 
     int socket_corners_fd = 0, new_socket_corners_fd = 0;
     struct sockaddr_in serv_corners_addr;
@@ -52,6 +53,14 @@ void* thrd_server_corners(void* arg) {
     siginfo_t info;
     sigemptyset(&sen);
     sigaddset(&sen, CORNER_PACK_RECEIVED);
+
+    // Create directory
+    std::string folder_corners = "../logs/" + args->experiment_id + "/"; 
+    std::filesystem::create_directories(folder_corners);
+    std::filesystem::permissions(folder_corners, std::filesystem::perms::owner_all | std::filesystem::perms::group_all,
+        std::filesystem::perm_options::add);
+    std::ofstream output_file;
+    output_file.open(folder_corners + "corners_log.txt"); 
 
     // Create socket
     socket_corners_fd = socket(AF_INET, SOCK_STREAM, 0);
@@ -103,6 +112,17 @@ void* thrd_server_corners(void* arg) {
         if (sig == CORNER_PACK_RECEIVED) {
 
             memcpy(buffer_corners, (const void*)args->dma_dest_address, sizeof(buffer_corners));
+
+            for(int i = 0 ; i < 256 ; i++){
+                x = (buffer_corners[i] >> 49);
+                y = (buffer_corners[i] >> 34) & 0x7FFF; 
+                pol = (buffer_corners[i] >> 32) & 0b11; 
+                ts = (buffer_corners[i]) & 0xFFFFFFFF;
+                output_file << ", x: " << x << ", y: " << y << ", ts: " << ts << "\n";
+                printf("i: %d, x: %d, y: %d, ts: %d\n", i, x, y, ts);
+                fflush(stdout);
+            }
+
             ssize_t sentBytes = write(new_socket_corners_fd, buffer_corners, sizeof(buffer_corners));
 
             if (sentBytes < 0) {
@@ -119,6 +139,7 @@ void* thrd_server_corners(void* arg) {
         }
     }
 
+    output_file.close();
     pthread_cleanup_pop(1);
 
     return nullptr;

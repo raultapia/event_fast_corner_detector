@@ -37,14 +37,12 @@
  * - `result`: Pointer to the image buffer to be updated with events.
  * - `result_mutex`: Pointer to a mutex protecting access to the image buffer.
  * - `server_IP_address`: Server IP address as a string.
- * - `mode`: Operation mode ("camera" or "emulator").
  * - `num_events`: Number of events expected before triggering a frame update.
  */
 typedef struct {
     cv::Mat* result;
     pthread_mutex_t* result_mutex;
     char server_IP_address[INET_ADDRSTRLEN];
-    char mode[10];
     int num_events;
 } thread_arg_client_events;
 

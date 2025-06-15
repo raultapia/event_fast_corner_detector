@@ -29,8 +29,9 @@
 #include <cstring>
 #include <csignal>
 #include <pthread.h>
+#include <filesystem>
 
-#include "main.hpp"
+#include "main.hpp" 
 
 /**
  * @def CORNERS_PORT
@@ -46,6 +47,7 @@
  */
 typedef struct {
     volatile uint64_t *dma_dest_address;
+    std::string experiment_id;
 } thread_arg_server_corners;
 
 /**
@@ -58,7 +60,6 @@ typedef struct {
 } cleanup_thread_server_corners;
 
 void cleanup_thrd_server_corners(void *arg);
-
 void* thrd_server_corners(void* arg);
 
 #endif // SERVER_CORNERS_HPP

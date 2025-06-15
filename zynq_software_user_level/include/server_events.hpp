@@ -29,6 +29,7 @@
 #include <cstring>
 #include <csignal>
 #include <pthread.h>
+#include <filesystem>
 
 #include "main.hpp"
 
@@ -46,8 +47,9 @@
  */
 typedef struct {
     volatile uint64_t *dma_src_address;
+    std::string experiment_id;
 } thread_arg_server_events;
-
+ 
 /**
  * @struct cleanup_thread_server_events
  * @brief Holds socket descriptors used by the thread for proper cleanup on exit.
@@ -57,9 +59,7 @@ typedef struct {
     int new_socket_fd;
 } cleanup_thread_server_events;
 
-
 void cleanup_thrd_server_events(void *arg);
-
 void* thrd_server_events(void* arg);
 
 #endif // SERVER_EVENTS_HPP
