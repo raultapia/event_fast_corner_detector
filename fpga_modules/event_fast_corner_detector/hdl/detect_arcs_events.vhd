@@ -225,7 +225,7 @@ architecture Behavioral of detect_arcs_events is
   begin
 
     for i in start_idx downto end_idx loop
-      if input_vec(i) < mid_point then
+      if input_vec(i) <= mid_point then
         min_upper_idx_vector_candidates_array(i) := input_vec(i);
       else
         min_upper_idx_vector_candidates_array(i) := 0;
