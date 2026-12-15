@@ -14,6 +14,8 @@ This project implements a high-performance, low-latency event-based corner detec
 
 It adapts the **FAST (Features from Accelerated Segment Test)** algorithm to process **asynchronous events** from neuromorphic vision sensors. This setup is ideal for **low-power, real-time computer vision tasks** in resource-constrained platforms like embedded systems or robotics.
 
+A video of the system running on prerecorded sequences and on a live event camera is available at <https://youtu.be/SKLWy0oHTKs>.
+
 ---
 
 ## Motivation
